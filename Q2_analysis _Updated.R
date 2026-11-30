@@ -115,7 +115,7 @@ data.frame(Model = c("RBC + ECLS + bilateral", "+ Hb", "all six Q1 predictors + 
 # for both outcomes. Two covariates also keep 7 deaths per parameter in the mortality model. 
 # Preoperative Hb is a laboratory value on the path to transfusion rather
 # than a measure of severity or intervention, so it is added in the sensitivity analysis
-# (section 13) together with LAS, BMI, sex and age.
+# (section 13) together with LAS, BMI, sex.
 
 #####################################
 #### 10. Q2a: 1-YEAR MORTALITY ######
@@ -299,12 +299,12 @@ sens.lm <- rbind(
   rbc.row("RBC + all six Q1 predictors", lm.all, 2),
   rbc.row("RBC only (unadjusted)", lm1, 2))
 sens.lm
-# the ratio is 1.27 to 1.34 and stays significant with LAS, BMI, sex or age added. Adding
+# the ratio is 1.27 to 1.34 and stays significant with LAS, BMI, sex added. Adding
 # preoperative Hb lowers it to 1.18 (0.94, 1.48), and the interval then includes 1
 
 # 13.2b Holm correction for multiple testing across the sensitivity models
 # Each outcome's sensitivity models are treated as one family of tests of the same
-# question (6 for mortality, 8 for ICU stay). Estimates and CIs are not adjusted.
+# question (6 for each outcome). Estimates and CIs are not adjusted.
 rbc.p <- function(fit, k) {
   s <- summary(fit)$coefficients
   s[k, ncol(s)]
