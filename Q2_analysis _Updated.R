@@ -311,14 +311,13 @@ rbc.p <- function(fit, k) {
 }
 # same model order as the rows of sens.cox and sens.lm above
 p.cox <- sapply(list(cox2, cox.add.las, cox.add.bmi, cox.add.hb, cox.all, cox1), rbc.p, k = 1)
-p.lm  <- sapply(list(lm2, lm.add.las, lm.add.bmi, lm.add.age, lm.full, lm.add.hb, lm.all, lm1), rbc.p, k = 2)
+p.lm  <- sapply(list(lm2, lm.add.las, lm.add.bmi, lm.add.hb, lm.all, lm1), rbc.p, k = 2)
 sens.cox$p.holm <- p.fmt(p.adjust(p.cox, method = "holm"))
 sens.lm$p.holm  <- p.fmt(p.adjust(p.lm,  method = "holm"))
 sens.cox
 sens.lm
-# mortality: all Holm p = 1. ICU stay: main model 0.036, + LAS 0.036, + BMI 0.012,
-# + age 0.032, + LAS + BMI + sex 0.019, unadjusted < 0.001; + Hb 0.15 and all six 0.13
-# stay non-significant
+# mortality: all Holm p = 1. ICU stay: main model 0.036, + LAS 0.036, + BMI 0.009,
+# unadjusted < 0.001; + Hb 0.15 and all six 0.13 stay non-significant
 
 # 13.3 Outcome-side check of preoperative Hb (added in the sensitivity analysis, not the main models)
 # Once RBC and ECLS are in the model, Hb has no clear link to either outcome
