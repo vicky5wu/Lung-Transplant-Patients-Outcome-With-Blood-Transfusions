@@ -286,7 +286,6 @@ sens.cox
 lm.add.las <- lm(log(icu.los) ~ log(rbc.24h + 1) + intraop.ecls + bilateral + las, data = q2)
 lm.add.bmi <- lm(log(icu.los) ~ log(rbc.24h + 1) + intraop.ecls + bilateral + bmi, data = q2)
 lm.add.hb  <- lm(log(icu.los) ~ log(rbc.24h + 1) + intraop.ecls + bilateral + I(pre.hb/10), data = q2)
-lm.add.age <- lm(log(icu.los) ~ log(rbc.24h + 1) + intraop.ecls + bilateral + age, data = q2)
 # fuller set without Hb: LAS, BMI and sex added together
 lm.full <- lm(log(icu.los) ~ log(rbc.24h + 1) + intraop.ecls + bilateral + las + bmi + sex, data = q2)
 # all six Q1 predictors
@@ -296,14 +295,30 @@ sens.lm <- rbind(
   rbc.row("RBC + ECLS + bilateral (main)", lm2, 2),
   rbc.row("RBC + ECLS + bilateral + LAS", lm.add.las, 2),
   rbc.row("RBC + ECLS + bilateral + BMI", lm.add.bmi, 2),
-  rbc.row("RBC + ECLS + bilateral + age", lm.add.age, 2),
-  rbc.row("RBC + ECLS + bilateral + LAS + BMI + sex", lm.full, 2),
   rbc.row("RBC + ECLS + bilateral + Hb", lm.add.hb, 2),
   rbc.row("RBC + all six Q1 predictors", lm.all, 2),
   rbc.row("RBC only (unadjusted)", lm1, 2))
 sens.lm
 # the ratio is 1.27 to 1.34 and stays significant with LAS, BMI, sex or age added. Adding
 # preoperative Hb lowers it to 1.18 (0.94, 1.48), and the interval then includes 1
+
+# 13.2b Holm correction for multiple testing across the sensitivity models
+# Each outcome's sensitivity models are treated as one family of tests of the same
+# question (6 for mortality, 8 for ICU stay). Estimates and CIs are not adjusted.
+rbc.p <- function(fit, k) {
+  s <- summary(fit)$coefficients
+  s[k, ncol(s)]
+}
+# same model order as the rows of sens.cox and sens.lm above
+p.cox <- sapply(list(cox2, cox.add.las, cox.add.bmi, cox.add.hb, cox.all, cox1), rbc.p, k = 1)
+p.lm  <- sapply(list(lm2, lm.add.las, lm.add.bmi, lm.add.age, lm.full, lm.add.hb, lm.all, lm1), rbc.p, k = 2)
+sens.cox$p.holm <- p.fmt(p.adjust(p.cox, method = "holm"))
+sens.lm$p.holm  <- p.fmt(p.adjust(p.lm,  method = "holm"))
+sens.cox
+sens.lm
+# mortality: all Holm p = 1. ICU stay: main model 0.036, + LAS 0.036, + BMI 0.012,
+# + age 0.032, + LAS + BMI + sex 0.019, unadjusted < 0.001; + Hb 0.15 and all six 0.13
+# stay non-significant
 
 # 13.3 Outcome-side check of preoperative Hb (added in the sensitivity analysis, not the main models)
 # Once RBC and ECLS are in the model, Hb has no clear link to either outcome
@@ -346,3 +361,4 @@ tab4 <- footnote(tab4, general = c("Mortality: Cox model; HR = hazard ratio of d
                  general_title = "Note.", footnote_as_chunk = FALSE)
 tab4
 save_kable(tab4, "table4_q2_models.html")
+
